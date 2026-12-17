@@ -35,6 +35,24 @@ jobs:
       - name: Ejecutar pruebas
         run: npm test
 
+      - name: Verificar secretos de ACR
+        env:
+          ACR_USER: ${{ secrets.ACR_USERNAME }}
+          ACR_PASS: ${{ secrets.ACR_PASSWORD }}
+        run: |
+          if [ -z "$ACR_USER" ]; then
+            echo "ERROR: ACR_USERNAME esta vacio"
+            exit 1
+          fi
+
+          if [ -z "$ACR_PASS" ]; then
+            echo "ERROR: ACR_PASSWORD esta vacio"
+            exit 1
+          fi
+
+          echo "ACR_USERNAME: disponible"
+          echo "ACR_PASSWORD: disponible"
+
       - name: Iniciar sesion en Azure Container Registry
         uses: docker/login-action@v3
         with:
