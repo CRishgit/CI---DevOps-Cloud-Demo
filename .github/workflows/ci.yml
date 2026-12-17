@@ -14,7 +14,7 @@ env:
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
-    environment: "configure devo"
+    environment: "Configure devo"
 
     permissions:
       contents: read
