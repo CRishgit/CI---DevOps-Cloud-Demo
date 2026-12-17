@@ -1,0 +1,16 @@
+{
+  "name": "devops-cloud-demo",
+  "version": "1.0.0",
+  "description": "Aplicación de demostración para implementar automatización CI/CD y despliegues en la nube",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/health.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
