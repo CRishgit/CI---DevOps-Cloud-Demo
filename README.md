@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # DevOps Cloud Demo
 
 Aplicación web de demostración para implementar automatización CI/CD y despliegues en la nube. Esta primera versión establece la base de la aplicación, sus pruebas automatizadas y su empaquetado con Docker.
@@ -100,3 +101,7 @@ El flujo de integración continua está definido en `.github/workflows/ci.yml` y
 1. **`test`**: Instala dependencias en Node.js 20 y ejecuta `npm test`.
 2. **`docker-security`** (depende de `test`): Construye la imagen Docker, realiza una prueba rápida contra `/health` y `/api/info`, y analiza la imagen con **Trivy** buscando vulnerabilidades `CRITICAL` y `HIGH` corregibles.
 
+=======
+# CI---DevOps-Cloud-Demo
+soso
+>>>>>>> origin/main
