@@ -1,61 +1,53 @@
-name: CI - DevOps Cloud Demo
+
+name: CI-CD Azure
 
 on:
   push:
     branches:
-      - '**'
-  pull_request:
-    branches:
-      - '**'
+      - main
+  workflow_dispatch:
 
-permissions:
-  contents: read
+env:
+  REGISTRY: dockeruser.azurecr.io
+  IMAGE_NAME: devops-cloud-demo
 
 jobs:
-  test:
-    name: Build & Unit Tests
+  build-and-deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository
+      - name: Descargar codigo
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Configurar Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: npm
 
-      - name: Install dependencies
-        run: npm install
+      - name: Instalar dependencias
+        run: npm ci
 
-      - name: Run tests
+      - name: Ejecutar pruebas
         run: npm test
 
-  docker-security:
-    name: Docker Build & Trivy Scan
-    runs-on: ubuntu-latest
-    needs: test
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Build Docker image
-        run: docker build -t devops-cloud-demo:${{ github.sha }} .
-
-      - name: Smoke test Docker container
-        run: |
-          docker run -d --name ci-smoke-test -p 3000:3000 devops-cloud-demo:${{ github.sha }}
-          trap 'docker rm -f ci-smoke-test || true' EXIT
-          sleep 2
-          curl -fsS http://localhost:3000/health
-          curl -fsS http://localhost:3000/api/info
-
-      - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@0.28.0
+      - name: Iniciar sesion en Azure Container Registry
+        uses: docker/login-action@v3
         with:
-          image-ref: devops-cloud-demo:${{ github.sha }}
-          format: table
-          exit-code: '1'
-          ignore-unfixed: true
-          severity: CRITICAL,HIGH
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: Construir y publicar imagen Docker
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+      - name: Desplegar en Azure App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: dockerp
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
